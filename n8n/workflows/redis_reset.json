@@ -1,0 +1,38 @@
+{
+  "name": "Redis Reset — Restart & Notify",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "redis-reset", "responseMode": "onReceived" },
+      "id": "n8n-nodes-base.webhook",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "position": [250, 300],
+      "webhookId": "redis-reset"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulate Redis restart logic\\nconst triggeredBy = items[0].json.body?.triggeredBy?.name || 'System';\\nreturn [{ json: { status: 'restarted', triggeredBy, timestamp: new Date().toISOString() } }];"
+      },
+      "id": "n8n-nodes-base.code",
+      "name": "Restart Redis",
+      "type": "n8n-nodes-base.code",
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { message: `✅ Redis restarted by ${items[0].json.triggeredBy} at ${items[0].json.timestamp}` } }];"
+      },
+      "id": "n8n-nodes-base.code2",
+      "name": "Build Notification",
+      "type": "n8n-nodes-base.code",
+      "position": [650, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": { "main": [[{ "node": "Restart Redis", "type": "main", "index": 0 }]] },
+    "Restart Redis": { "main": [[{ "node": "Build Notification", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["maintenance", "redis"]
+}

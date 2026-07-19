@@ -1,0 +1,38 @@
+{
+  "name": "API Key Generator",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "api-key-gen", "responseMode": "onReceived" },
+      "id": "n8n-nodes-base.webhook",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "position": [250, 300],
+      "webhookId": "api-key-gen"
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\\nconst apiKey = 'kd_' + crypto.randomBytes(24).toString('hex');\\nconst triggeredBy = items[0].json.body?.triggeredBy?.name || 'Unknown';\\nreturn [{ json: { apiKey, triggeredBy, createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 365*86400000).toISOString() } }];"
+      },
+      "id": "n8n-nodes-base.code",
+      "name": "Generate Key",
+      "type": "n8n-nodes-base.code",
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { apiKey, triggeredBy } = items[0].json;\\nreturn [{ json: { success: true, apiKey, message: `API key generated for ${triggeredBy}` } }];"
+      },
+      "id": "n8n-nodes-base.code2",
+      "name": "Log and Respond",
+      "type": "n8n-nodes-base.code",
+      "position": [650, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": { "main": [[{ "node": "Generate Key", "type": "main", "index": 0 }]] },
+    "Generate Key": { "main": [[{ "node": "Log and Respond", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["api", "security"]
+}

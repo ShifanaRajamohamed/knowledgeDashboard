@@ -1,0 +1,135 @@
+// Shared In-Memory Mock Store for DB_MODE=mock
+const uuid = require('uuid');
+
+const users = [
+  {
+    _id: 'mock-admin-id',
+    name: 'Admin User',
+    email: 'admin@nexusai.com',
+    role: 'admin',
+    department: 'DevOps',
+    isActive: true,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    _id: 'mock-dev-id',
+    name: 'Jane Developer',
+    email: 'jane@nexusai.com',
+    role: 'developer',
+    department: 'Engineering',
+    isActive: true,
+    createdAt: new Date(Date.now() - 86400000).toISOString(),
+  },
+];
+
+const documents = [
+  {
+    _id: 'doc-1',
+    title: 'Kubernetes Deployment SOP',
+    originalName: 'k8s-deploy.pdf',
+    fileType: 'pdf',
+    fileSize: 1048576,
+    status: 'ready',
+    summary: 'Step-by-step SOP for deploying services to Kubernetes. Covers deployment configuration files, rolling updates, and rolling back failures.',
+    tags: ['k8s', 'deployment', 'devops'],
+    department: 'DevOps',
+    category: 'Deployment Guide',
+    viewCount: 14,
+    searchCount: 5,
+    createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
+  },
+  {
+    _id: 'doc-2',
+    title: 'Redis Reset SOP',
+    originalName: 'redis-reset.docx',
+    fileType: 'docx',
+    fileSize: 524288,
+    status: 'ready',
+    summary: 'Standard operating procedure for resetting Redis cache instances in case of memory limits or connection exhaustion.',
+    tags: ['redis', 'cache', 'sop'],
+    department: 'DevOps',
+    category: 'SOP',
+    viewCount: 22,
+    searchCount: 12,
+    createdAt: new Date(Date.now() - 5 * 86400000).toISOString(),
+  },
+  {
+    _id: 'doc-3',
+    title: 'CRM API Reference',
+    originalName: 'crm-api.md',
+    fileType: 'md',
+    fileSize: 25600,
+    status: 'ready',
+    summary: 'API specification for creating, updating, and querying customer profiles inside the enterprise CRM.',
+    tags: ['api', 'crm', 'docs'],
+    department: 'Engineering',
+    category: 'API Docs',
+    viewCount: 8,
+    searchCount: 3,
+    createdAt: new Date().toISOString(),
+  },
+];
+
+const workflows = [
+  {
+    _id: 'redis-reset',
+    name: 'Reset Redis Cache',
+    description: 'Call API → restart Redis → notify Slack',
+    category: 'maintenance',
+    icon: '⚡',
+    webhookUrl: 'redis-reset',
+    isActive: true,
+    totalRuns: 12,
+    successRuns: 11,
+    failedRuns: 1,
+    lastRunAt: new Date(Date.now() - 3600000).toISOString(),
+    lastRunStatus: 'success',
+  },
+  {
+    _id: 'api-key-gen',
+    name: 'Generate API Key',
+    description: 'Create key → log to DB → notify team',
+    category: 'api',
+    icon: '🔑',
+    webhookUrl: 'api-key-gen',
+    isActive: true,
+    totalRuns: 5,
+    successRuns: 5,
+    failedRuns: 0,
+    lastRunAt: new Date(Date.now() - 7200000).toISOString(),
+    lastRunStatus: 'success',
+  },
+  {
+    _id: 'weekly-report',
+    name: 'Generate Weekly Report',
+    description: 'Every Monday: compile stats, email team, archive logs',
+    category: 'report',
+    icon: '📊',
+    webhookUrl: 'weekly-report',
+    isActive: true,
+    totalRuns: 4,
+    successRuns: 3,
+    failedRuns: 1,
+    lastRunAt: new Date(Date.now() - 172800000).toISOString(),
+    lastRunStatus: 'failed',
+  },
+];
+
+const auditLogs = [
+  {
+    _id: 'log-1',
+    userEmail: 'admin@nexusai.com',
+    action: 'user.login',
+    status: 'success',
+    ipAddress: '127.0.0.1',
+    createdAt: new Date(Date.now() - 600000).toISOString(),
+    user: { name: 'Admin User', email: 'admin@nexusai.com' },
+  },
+];
+
+module.exports = {
+  users,
+  documents,
+  workflows,
+  auditLogs,
+};

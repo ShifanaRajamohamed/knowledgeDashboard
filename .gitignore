@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.cache/
+
+# Environment
+.env
+*.env.local
+*.env.production
+
+# Uploads & logs
+backend/uploads/
+backend/logs/
+ai-service/uploads/
+
+# Docker volumes (local dev)
+.docker/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# ChromaDB local
+chroma_db/

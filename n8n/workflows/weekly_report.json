@@ -1,0 +1,39 @@
+{
+  "name": "Weekly Report — Monday Automation",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "0 8 * * 1" }] } },
+      "id": "n8n-nodes-base.scheduleTrigger",
+      "name": "Every Monday 8AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://backend:5000/api/analytics/overview",
+        "authentication": "genericCredentialType",
+        "options": {}
+      },
+      "id": "n8n-nodes-base.httpRequest",
+      "name": "Fetch Analytics",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = items[0].json;\nreturn [{\n  json: {\n    subject: `Weekly Report — ${new Date().toDateString()}`,\n    body: `Weekly Knowledge Dashboard Report:\\n\\n📄 Documents: ${data.documents?.total || 0}\\n✦ AI Queries: ${data.queries?.total || 0}\\n◎ Workflows: ${data.workflows?.total || 0} (${data.workflows?.successRate || 0}% success)\\n👥 Active Users: ${data.users?.activeThisWeek || 0}\\n\\nGenerated automatically by NexusAI`\n  }\n}];"
+      },
+      "id": "n8n-nodes-base.code",
+      "name": "Format Report",
+      "type": "n8n-nodes-base.code",
+      "position": [650, 300]
+    }
+  ],
+  "connections": {
+    "Every Monday 8AM": { "main": [[{ "node": "Fetch Analytics", "type": "main", "index": 0 }]] },
+    "Fetch Analytics": { "main": [[{ "node": "Format Report", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["report", "scheduled"]
+}

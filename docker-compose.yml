@@ -1,0 +1,142 @@
+
+services:
+  # ─── Frontend ─────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kd_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - kd_network
+    restart: unless-stopped
+
+  # ─── Backend (Node.js + Express) ──────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kd_backend
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - MONGO_URI=${MONGO_URI}
+      - REDIS_URL=${REDIS_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - AI_SERVICE_URL=http://ai-service:8000
+      - N8N_BASE_URL=http://n8n:5678
+      - N8N_API_KEY=${N8N_API_KEY}
+    depends_on:
+      - mongodb
+      - redis
+      - ai-service
+    networks:
+      - kd_network
+    restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
+
+  # ─── AI Service (Python FastAPI + LangChain + ChromaDB) ───────
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: kd_ai_service
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8001
+    depends_on:
+      - chromadb
+    networks:
+      - kd_network
+    restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
+
+  # ─── MongoDB ──────────────────────────────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: kd_mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER:-admin}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD:-adminpassword}
+      - MONGO_INITDB_DATABASE=knowledge_dashboard
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - kd_network
+    restart: unless-stopped
+
+  # ─── Redis ────────────────────────────────────────────────────
+  redis:
+    image: redis:7.2-alpine
+    container_name: kd_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass ${REDIS_PASSWORD:-redispassword}
+    volumes:
+      - redis_data:/data
+    networks:
+      - kd_network
+    restart: unless-stopped
+
+  # ─── ChromaDB (Vector Store) ──────────────────────────────────
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: kd_chromadb
+    ports:
+      - "8001:8000"
+    environment:
+      - CHROMA_SERVER_HOST=0.0.0.0
+      - CHROMA_SERVER_HTTP_PORT=8000
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks:
+      - kd_network
+    restart: unless-stopped
+
+  # ─── n8n (Workflow Automation) ────────────────────────────────
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: kd_n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD:-adminpassword}
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=Asia/Kolkata
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/home/node/.n8n/workflows
+    networks:
+      - kd_network
+    restart: unless-stopped
+
+# ─── Networks ──────────────────────────────────────────────────
+networks:
+  kd_network:
+    driver: bridge
+
+# ─── Volumes ───────────────────────────────────────────────────
+volumes:
+  mongo_data:
+  redis_data:
+  chroma_data:
+  n8n_data:
+  uploads_data:
